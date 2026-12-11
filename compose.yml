@@ -8,6 +8,8 @@ services:
       - "3306:3306"
     networks:
       - mynetwork
+    volumes:
+      - dbvolume:
 
   auth_service:
     image: karthikkonda187/pythonapp:auth
@@ -58,3 +60,5 @@ services:
 networks:
   mynetwork:
     driver: overlay 
+volumes:
+   dbvolume:
