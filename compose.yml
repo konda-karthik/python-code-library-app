@@ -3,60 +3,84 @@ services:
   db:
     image: karthikkonda187/pythonapp:db
     deploy:
-      replicas: 1
-    ports:
-      - "3306:3306"
+      replicas: 1  # Prevents split-brain database corruption
+      placement:
+        constraints:
+          - node.role == manager  # Keeps DB and its volume pinned to one node
+    volumes:
+      - db_data:/var/lib/mysql
     networks:
       - mynetwork
-    
 
   auth_service:
     image: karthikkonda187/pythonapp:auth
+    environment:
+      - SECRET_KEY=static_shared_secret_key_change_me  # Ensures all 3 replicas verify the same sessions/tokens
     deploy:
-      replicas: 1
-    ports:
-      - "5001:5001"
+      replicas: 3
+      restart_policy:
+        condition: on-failure  # Replaces depends_on by retrying if DB isn't ready yet
+        delay: 5s
+    healthcheck:
+      # Stops Swarm from routing traffic to new replicas until Python is actually listening
+      test: ["CMD", "python", "-c", "import socket; s = socket.create_connection(('localhost', 5001), 2); s.close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
     networks:
       - mynetwork
-    depends_on:
-      - db
-    
 
   book_service:
     image: karthikkonda187/pythonapp:book
+    environment:
+      - SECRET_KEY=static_shared_secret_key_change_me
     deploy:
-      replicas: 1
-    ports:
-      - "5002:5002"
+      replicas: 3
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s = socket.create_connection(('localhost', 5002), 2); s.close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
     networks:
       - mynetwork
-    depends_on:
-      - db
-      
+
   borrow_service:
     image: karthikkonda187/pythonapp:borrow
+    environment:
+      - SECRET_KEY=static_shared_secret_key_change_me
     deploy:
-      replicas: 1
-    ports:
-      - "5003:5003"
+      replicas: 3
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s = socket.create_connection(('localhost', 5003), 2); s.close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
     networks:
       - mynetwork
-    depends_on:
-      - db
 
   frontend:
     image: karthikkonda187/pythonapp:app
+    environment:
+      - SECRET_KEY=static_shared_secret_key_change_me
     deploy:
       replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 5s
     ports:
-      - "5000:5000"
+      - "5000:5000"  # Only the frontend needs to be exposed outside the Swarm network
     networks:
       - mynetwork
-    depends_on:
-      - auth_service
-      - book_service
-      - borrow_service
 
 networks:
   mynetwork:
-    driver: overlay 
+    driver: overlay
+
+volumes:
+  db_data:
