@@ -8,8 +8,7 @@ services:
       - "3306:3306"
     networks:
       - mynetwork
-    volumes:
-      - dbvolume:/var/lib/mysql
+    
 
   auth_service:
     image: karthikkonda187/pythonapp:auth
