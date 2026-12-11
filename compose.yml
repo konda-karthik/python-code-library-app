@@ -3,7 +3,7 @@ services:
   db:
     image: karthikkonda187/pythonapp:db
     deploy:
-      replicas: 1
+      replicas: 3
     ports:
       - "3306:3306"
     networks:
@@ -12,7 +12,7 @@ services:
   auth_service:
     image: karthikkonda187/pythonapp:auth
     deploy:
-      replicas: 1
+      replicas: 3
     ports:
       - "5001:5001"
     networks:
@@ -24,7 +24,7 @@ services:
   book_service:
     image: karthikkonda187/pythonapp:book
     deploy:
-      replicas: 1
+      replicas: 3
     ports:
       - "5002:5002"
     networks:
@@ -34,7 +34,7 @@ services:
   borrow_service:
     image: karthikkonda187/pythonapp:borrow
     deploy:
-      replicas: 1
+      replicas: 3
     ports:
       - "5003:5003"
     networks:
@@ -45,7 +45,7 @@ services:
   frontend:
     image: karthikkonda187/pythonapp:app
     deploy:
-      replicas: 1
+      replicas: 3
     ports:
       - "5000:5000"
     networks:
