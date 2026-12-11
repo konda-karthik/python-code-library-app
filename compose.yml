@@ -32,6 +32,7 @@ services:
       - mynetwork
     depends_on:
       - db
+      
   borrow_service:
     image: karthikkonda187/pythonapp:borrow
     deploy:
